@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI-Powered Youth Mental Wellness Companion</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://unpkg.com/lucide-react@latest/dist/umd/lucide.js"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide-react@latest/dist/umd/lucide.js"></script>
+
+    <style>
+      /* Youth Mental Wellness Design System - Calming & Supportive */
+      :root {
+        /* Core peaceful palette */
+        --background: 220 50% 98%;
+        --foreground: 220 25% 15%;
+
+        /* Card system */
+        --card: 220 60% 98%;
+        --card-foreground: 220 20% 20%;
+
+        /* Calming blues for primary actions */
+        --primary: 210 65% 55%;
+        --primary-foreground: 0 0% 100%;
+        --primary-soft: 210 45% 85%;
+
+        /* Healing greens for secondary */
+        --secondary: 160 35% 75%;
+        --secondary-foreground: 160 40% 25%;
+
+        /* Gentle backgrounds */
+        --muted: 220 35% 95%;
+        --muted-foreground: 220 15% 50%;
+
+        /* Warm encouragement accent */
+        --accent: 15 65% 70%;
+        --accent-foreground: 0 0% 100%;
+
+        /* Lavender wellness tones */
+        --wellness: 260 40% 75%;
+        --wellness-foreground: 260 60% 20%;
+        --wellness-soft: 260 25% 90%;
+
+        /* UI elements */
+        --border: 220 25% 88%;
+        --input: 220 30% 95%;
+        --ring: 210 65% 55%;
+      }
+
+      .bg-gradient-peaceful {
+        background: linear-gradient(
+          135deg,
+          hsl(var(--primary)) 0%,
+          hsl(var(--wellness)) 100%
+        );
+      }
+
+      .bg-gradient-healing {
+        background: linear-gradient(
+          135deg,
+          hsl(var(--secondary)) 0%,
+          hsl(var(--wellness-soft)) 100%
+        );
+      }
+
+      .bg-gradient-warm {
+        background: linear-gradient(
+          135deg,
+          hsl(var(--accent)) 0%,
+          hsl(var(--primary-soft)) 100%
+        );
+      }
+
+      .text-primary {
+        color: hsl(var(--primary));
+      }
+      .text-secondary {
+        color: hsl(var(--secondary));
+      }
+      .text-wellness {
+        color: hsl(var(--wellness));
+      }
+      .text-accent {
+        color: hsl(var(--accent));
+      }
+      .text-foreground {
+        color: hsl(var(--foreground));
+      }
+      .text-muted-foreground {
+        color: hsl(var(--muted-foreground));
+      }
+      .text-wellness-foreground {
+        color: hsl(var(--wellness-foreground));
+      }
+
+      .bg-background {
+        background-color: hsl(var(--background));
+      }
+      .bg-card {
+        background-color: hsl(var(--card));
+      }
+      .bg-muted {
+        background-color: hsl(var(--muted));
+      }
+      .bg-wellness-soft {
+        background-color: hsl(var(--wellness-soft));
+      }
+      .bg-primary {
+        background-color: hsl(var(--primary));
+      }
+      .bg-wellness {
+        background-color: hsl(var(--wellness));
+      }
+
+      .border-border {
+        border-color: hsl(var(--border));
+      }
+      .border-primary {
+        border-color: hsl(var(--primary));
+      }
+      .border-wellness {
+        border-color: hsl(var(--wellness));
+      }
+      .border-accent {
+        border-color: hsl(var(--accent));
+      }
+
+      @keyframes gentle-float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      @keyframes slide-up {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes peaceful-pulse {
+        0%,
+        100% {
+          opacity: 0.7;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      .animate-gentle-float {
+        animation: gentle-float 3s ease-in-out infinite;
+      }
+      .animate-slide-up {
+        animation: slide-up 0.3s ease-out;
+      }
+      .animate-peaceful-pulse {
+        animation: peaceful-pulse 1.5s ease-in-out infinite;
+      }
+
+      .shadow-soft {
+        box-shadow: 0 4px 20px -4px hsl(var(--primary) / 0.1);
+      }
+      .shadow-warm {
+        box-shadow: 0 8px 30px -8px hsl(var(--wellness) / 0.2);
+      }
+    </style>
+  </head>
+  <body class="bg-background text-foreground">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef, useCallback } = React;
+      const { createRoot } = ReactDOM;
+
+      // UI Components
+      const Button = ({
+        children,
+        onClick,
+        variant = "default",
+        size = "default",
+        className = "",
+        disabled = false,
+        ...props
+      }) => {
+        const baseClasses =
+          "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+
+        const variants = {
+          default: "bg-primary text-primary-foreground hover:opacity-90",
+          outline:
+            "border border-border bg-background hover:bg-muted hover:text-accent-foreground",
+          ghost: "hover:bg-muted hover:text-accent-foreground",
+          secondary: "bg-secondary text-secondary-foreground hover:opacity-90",
+        };
+
+        const sizes = {
+          default: "h-10 px-4 py-2",
+          sm: "h-9 rounded-md px-3",
+          lg: "h-11 rounded-md px-8",
+          icon: "h-10 w-10",
+        };
+
+        return (
+          <button
+            className={`${baseClasses} ${variants[variant]} ${sizes[size]} ${className}`}
+            onClick={onClick}
+            disabled={disabled}
+            {...props}
+          >
+            {children}
+          </button>
+        );
+      };
+
+      const Card = ({ children, className = "", onClick, ...props }) => (
+        <div
+          className={`rounded-lg border border-border bg-card text-card-foreground ${
+            onClick ? "cursor-pointer" : ""
+          } ${className}`}
+          onClick={onClick}
+          {...props}
+        >
+          {children}
+        </div>
+      );
+
+      const CardHeader = ({ children, className = "", ...props }) => (
+        <div
+          className={`flex flex-col space-y-1.5 p-6 ${className}`}
+          {...props}
+        >
+          {children}
+        </div>
+      );
+
+      const CardTitle = ({ children, className = "", ...props }) => (
+        <h3
+          className={`text-2xl font-semibold leading-none tracking-tight ${className}`}
+          {...props}
+        >
+          {children}
+        </h3>
+      );
+
+      const CardContent = ({ children, className = "", ...props }) => (
+        <div className={`p-6 pt-0 ${className}`} {...props}>
+          {children}
+        </div>
+      );
+
+      const Input = ({ className = "", type = "text", ...props }) => (
+        <input
+          type={type}
+          className={`flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+          {...props}
+        />
+      );
+
+      const Textarea = ({ className = "", ...props }) => (
+        <textarea
+          className={`flex min-h-[80px] w-full rounded-md border border-border bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+          {...props}
+        />
+      );
+
+      const Badge = ({ children, variant = "default", className = "" }) => {
+        const variants = {
+          default: "bg-primary text-primary-foreground hover:opacity-80",
+          secondary: "bg-secondary text-secondary-foreground hover:opacity-80",
+          outline: "text-foreground border border-border",
+        };
+
+        return (
+          <div
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${variants[variant]} ${className}`}
+          >
+            {children}
+          </div>
+        );
+      };
+
+      // Icon components (simplified)
+      const Icon = ({ name, className = "w-4 h-4" }) => {
+        const icons = {
+          Heart: "❤️",
+          Sparkles: "✨",
+          Shield: "🛡️",
+          Home: "🏠",
+          MessageCircle: "💬",
+          BookOpen: "📖",
+          Phone: "📞",
+          ArrowLeft: "←",
+          Flame: "🔥",
+          Send: "📤",
+          Save: "💾",
+          Wind: "🌬️",
+          Play: "▶️",
+          Pause: "⏸️",
+          Globe: "🌍",
+          MessageSquare: "💬",
+        };
+
+        return <span className={className}>{icons[name] || "●"}</span>;
+      };
+
+      // Mood Tracker Component
+      const MoodTracker = ({ onMoodSelect }) => {
+        const [selectedMood, setSelectedMood] = useState(null);
+
+        const moods = [
+          { emoji: "😊", label: "Great", value: 5 },
+          { emoji: "🙂", label: "Good", value: 4 },
+          { emoji: "😐", label: "Okay", value: 3 },
+          { emoji: "😔", label: "Low", value: 2 },
+          { emoji: "😢", label: "Sad", value: 1 },
+        ];
+
+        const handleMoodSelect = (mood) => {
+          setSelectedMood(mood);
+          onMoodSelect(mood);
+        };
+
+        return (
+          <Card className="shadow-soft">
+            <CardHeader>
+              <CardTitle className="text-wellness flex items-center gap-2">
+                <Icon name="Heart" />
+                How are you feeling today?
+              </CardTitle>
+              <p className="text-muted-foreground text-sm">
+                Your feelings are valid. Let's check in with yourself.
+              </p>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-5 gap-3">
+                {moods.map((mood) => (
+                  <Button
+                    key={mood.value}
+                    variant="outline"
+                    className={`h-16 flex-col gap-1 hover:scale-105 transition-all duration-300 ${
+                      selectedMood?.value === mood.value
+                        ? "border-wellness bg-wellness/10"
+                        : "hover:border-wellness"
+                    }`}
+                    onClick={() => handleMoodSelect(mood)}
+                  >
+                    <span className="text-2xl">{mood.emoji}</span>
+                    <span className="text-xs">{mood.label}</span>
+                  </Button>
+                ))}
+              </div>
+              {selectedMood && (
+                <div className="mt-4 p-3 bg-wellness-soft rounded-lg animate-slide-up">
+                  <p className="text-sm text-wellness-foreground">
+                    Thank you for sharing. You selected:{" "}
+                    <strong>{selectedMood.label}</strong>
+                    {selectedMood.value <= 2 &&
+                      " - Remember, it's okay to not be okay. You're brave for checking in."}
+                    {selectedMood.value >= 4 &&
+                      " - That's wonderful! I'm glad you're feeling good today."}
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        );
+      };
+
+      // Chat Interface Component
+      const ChatInterface = () => {
+        const [messages, setMessages] = useState([
+          {
+            id: "1",
+            text: "Hi there! I'm here to listen and support you. What's on your mind today? 💙",
+            isUser: false,
+            timestamp: new Date(),
+          },
+        ]);
+        const [inputValue, setInputValue] = useState("");
+        const [isTyping, setIsTyping] = useState(false);
+        const messagesEndRef = useRef(null);
+
+        const supportiveResponses = [
+          "I hear you, and what you're feeling is completely valid. 💙",
+          "Thank you for sharing that with me. It takes courage to open up.",
+          "You're not alone in feeling this way. Many people experience similar emotions.",
+          "That sounds really challenging. How are you taking care of yourself right now?",
+          "I'm glad you felt comfortable enough to share that with me.",
+          "Your feelings matter, and so do you. What would help you feel a little better today?",
+          "It's okay to not be okay sometimes. What's one small thing that might bring you comfort?",
+          "I can sense this is important to you. Tell me more about what's on your mind.",
+        ];
+
+        const scrollToBottom = () => {
+          messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        };
+
+        useEffect(() => {
+          scrollToBottom();
+        }, [messages]);
+
+        const handleSend = async () => {
+          if (!inputValue.trim()) return;
+
+          const userMessage = {
+            id: Date.now().toString(),
+            text: inputValue,
+            isUser: true,
+            timestamp: new Date(),
+          };
+
+          setMessages((prev) => [...prev, userMessage]);
+          setInputValue("");
+          setIsTyping(true);
+
+          setTimeout(() => {
+            const randomResponse =
+              supportiveResponses[
+                Math.floor(Math.random() * supportiveResponses.length)
+              ];
+            const aiMessage = {
+              id: (Date.now() + 1).toString(),
+              text: randomResponse,
+              isUser: false,
+              timestamp: new Date(),
+            };
+            setMessages((prev) => [...prev, aiMessage]);
+            setIsTyping(false);
+          }, 1000 + Math.random() * 2000);
+        };
+
+        const handleKeyPress = (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            handleSend();
+          }
+        };
+
+        return (
+          <Card className="h-[600px] flex flex-col shadow-soft">
+            <CardHeader className="bg-gradient-healing rounded-t-lg">
+              <CardTitle className="flex items-center gap-2 text-white">
+                <Icon name="Heart" />
+                Your Wellness Companion
+              </CardTitle>
+              <p className="text-white/80 text-sm">
+                A safe space for your thoughts
+              </p>
+            </CardHeader>
+
+            <CardContent className="flex-1 flex flex-col p-0">
+              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                {messages.map((message) => (
+                  <div
+                    key={message.id}
+                    className={`flex ${
+                      message.isUser ? "justify-end" : "justify-start"
+                    } animate-slide-up`}
+                  >
+                    <div
+                      className={`max-w-[80%] p-3 rounded-2xl ${
+                        message.isUser
+                          ? "bg-primary text-white"
+                          : "bg-wellness-soft text-wellness-foreground"
+                      } shadow-soft`}
+                    >
+                      <p className="text-sm leading-relaxed">{message.text}</p>
+                      <span className="text-xs opacity-70 mt-1 block">
+                        {message.timestamp.toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+
+                {isTyping && (
+                  <div className="flex justify-start animate-slide-up">
+                    <div className="bg-wellness-soft text-wellness-foreground p-3 rounded-2xl shadow-soft">
+                      <div className="flex space-x-1">
+                        <div className="w-2 h-2 bg-wellness rounded-full animate-peaceful-pulse"></div>
+                        <div
+                          className="w-2 h-2 bg-wellness rounded-full animate-peaceful-pulse"
+                          style={{ animationDelay: "0.2s" }}
+                        ></div>
+                        <div
+                          className="w-2 h-2 bg-wellness rounded-full animate-peaceful-pulse"
+                          style={{ animationDelay: "0.4s" }}
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+
+              <div className="p-4 border-t border-border">
+                <div className="flex gap-2">
+                  <Input
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                    placeholder="Share what's on your mind..."
+                    className="flex-1 rounded-full"
+                  />
+                  <Button
+                    onClick={handleSend}
+                    size="icon"
+                    className="rounded-full w-10 h-10 shadow-soft hover:shadow-warm transition-all duration-300"
+                    disabled={!inputValue.trim() || isTyping}
+                  >
+                    <Icon name="Send" />
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      };
+
+      // Wellness Tools Component
+      const WellnessTools = () => {
+        const [activeExercise, setActiveExercise] = useState(null);
+        const [breathingCount, setBreathingCount] = useState(0);
+        const [breathingPhase, setBreathingPhase] = useState("inhale");
+        const [gratitudeEntry, setGratitudeEntry] = useState("");
+        const [gratitudeList, setGratitudeList] = useState([]);
+
+        const startBreathing = () => {
+          setActiveExercise("breathing");
+          setBreathingCount(0);
+          setBreathingPhase("inhale");
+
+          const cycle = () => {
+            setBreathingPhase("inhale");
+            setTimeout(() => setBreathingPhase("hold"), 4000);
+            setTimeout(() => setBreathingPhase("exhale"), 8000);
+            setTimeout(() => {
+              setBreathingCount((prev) => prev + 1);
+              if (breathingCount < 5) cycle();
+            }, 12000);
+          };
+
+          cycle();
+        };
+
+        const addGratitude = () => {
+          if (gratitudeEntry.trim()) {
+            setGratitudeList((prev) => [...prev, gratitudeEntry]);
+            setGratitudeEntry("");
+          }
+        };
+
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-center text-foreground mb-6">
+              Your Wellness Toolkit
+            </h2>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              {/* Breathing Exercise */}
+              <Card className="shadow-soft hover:shadow-warm transition-all duration-300">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-primary">
+                    <Icon name="Wind" />
+                    Mindful Breathing
+                  </CardTitle>
+                  <p className="text-muted-foreground text-sm">
+                    A simple 4-4-4 breathing exercise to find calm
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {activeExercise === "breathing" ? (
+                    <div className="text-center space-y-4">
+                      <div className="relative">
+                        <div
+                          className={`w-24 h-24 mx-auto rounded-full bg-gradient-peaceful animate-peaceful-pulse transition-all duration-1000 ${
+                            breathingPhase === "inhale"
+                              ? "scale-125"
+                              : breathingPhase === "hold"
+                              ? "scale-125"
+                              : "scale-100"
+                          }`}
+                        ></div>
+                        <p className="mt-4 text-lg font-medium text-wellness">
+                          {breathingPhase === "inhale"
+                            ? "Breathe In..."
+                            : breathingPhase === "hold"
+                            ? "Hold..."
+                            : "Breathe Out..."}
+                        </p>
+                      </div>
+                      <p className="text-muted-foreground">
+                        Cycle {breathingCount + 1} of 6
+                      </p>
+                      <Button
+                        variant="outline"
+                        onClick={() => setActiveExercise(null)}
+                        className="w-full"
+                      >
+                        <Icon name="Pause" className="mr-2" />
+                        Stop Exercise
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      onClick={startBreathing}
+                      className="w-full bg-gradient-peaceful hover:opacity-90 text-white"
+                    >
+                      <Icon name="Play" className="mr-2" />
+                      Start Breathing Exercise
+                    </Button>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Gratitude Journal */}
+              <Card className="shadow-soft hover:shadow-warm transition-all duration-300">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-secondary">
+                    <Icon name="BookOpen" />
+                    Gratitude Journal
+                  </CardTitle>
+                  <p className="text-muted-foreground text-sm">
+                    Write down something you're grateful for today
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Textarea
+                      value={gratitudeEntry}
+                      onChange={(e) => setGratitudeEntry(e.target.value)}
+                      placeholder="I'm grateful for..."
+                      className="resize-none"
+                      rows={3}
+                    />
+                    <Button
+                      onClick={addGratitude}
+                      disabled={!gratitudeEntry.trim()}
+                      className="w-full bg-gradient-healing hover:opacity-90 text-white"
+                    >
+                      <Icon name="Heart" className="mr-2" />
+                      Add to Journal
+                    </Button>
+                  </div>
+
+                  {gratitudeList.length > 0 && (
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-wellness">
+                        Today's Gratitude:
+                      </h4>
+                      <div className="space-y-2 max-h-32 overflow-y-auto">
+                        {gratitudeList.map((item, index) => (
+                          <div
+                            key={index}
+                            className="p-2 bg-wellness-soft rounded-lg text-sm text-wellness-foreground"
+                          >
+                            {item}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+      };
+
+      // Journal Component
+      const Journal = () => {
+        const [entries, setEntries] = useState([]);
+        const [currentEntry, setCurrentEntry] = useState("");
+        const [currentTitle, setCurrentTitle] = useState("");
+        const [selectedPrompt, setSelectedPrompt] = useState(null);
+
+        const journalPrompts = [
+          "What made me smile today?",
+          "What am I grateful for right now?",
+          "What challenge did I overcome recently?",
+          "How did I show kindness to myself or others today?",
+          "What's one thing I learned about myself this week?",
+          "What would I tell my younger self?",
+          "What are three things going well in my life?",
+          "How have I grown as a person this month?",
+        ];
+
+        const saveEntry = () => {
+          if (!currentEntry.trim()) return;
+
+          const newEntry = {
+            id: Date.now().toString(),
+            title: currentTitle || "Untitled Entry",
+            content: currentEntry,
+            date: new Date(),
+          };
+
+          setEntries((prev) => [newEntry, ...prev]);
+          setCurrentEntry("");
+          setCurrentTitle("");
+          setSelectedPrompt(null);
+        };
+
+        const usePrompt = (prompt) => {
+          setSelectedPrompt(prompt);
+          setCurrentTitle(prompt);
+        };
+
+        return (
+          <div className="space-y-6 pb-20 md:pb-6">
+            <div className="text-center space-y-4">
+              <div className="w-16 h-16 mx-auto bg-secondary/10 rounded-full flex items-center justify-center">
+                <Icon
+                  name="BookOpen"
+                  className="w-8 h-8 text-secondary animate-gentle-float"
+                />
+              </div>
+              <h1 className="text-2xl font-bold text-foreground">
+                Your Safe Journal
+              </h1>
+              <p className="text-muted-foreground">
+                A private space for your thoughts, feelings, and reflections
+              </p>
+            </div>
+
+            {/* Writing Area */}
+            <Card className="shadow-soft">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-secondary">
+                  <Icon name="Sparkles" />
+                  New Entry
+                </CardTitle>
+                {selectedPrompt && (
+                  <Badge variant="outline" className="w-fit">
+                    Prompt: {selectedPrompt}
+                  </Badge>
+                )}
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Input
+                  value={currentTitle}
+                  onChange={(e) => setCurrentTitle(e.target.value)}
+                  placeholder={selectedPrompt || "Give your entry a title..."}
+                  className="w-full"
+                />
+                <Textarea
+                  value={currentEntry}
+                  onChange={(e) => setCurrentEntry(e.target.value)}
+                  placeholder="What's on your mind? Write freely here..."
+                  className="min-h-[200px] resize-none"
+                />
+                <div className="flex gap-2">
+                  <Button
+                    onClick={saveEntry}
+                    disabled={!currentEntry.trim()}
+                    className="bg-gradient-healing hover:opacity-90 text-white"
+                  >
+                    <Icon name="Save" className="mr-2" />
+                    Save Entry
+                  </Button>
+                  {selectedPrompt && (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedPrompt(null);
+                        setCurrentTitle("");
+                      }}
+                    >
+                      Clear Prompt
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Journal Prompts */}
+            <Card className="shadow-soft">
+              <CardHeader>
+                <CardTitle className="text-wellness">Writing Prompts</CardTitle>
+                <p className="text-muted-foreground text-sm">
+                  Need inspiration? Try one of these gentle prompts
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {journalPrompts.map((prompt, index) => (
+                    <Button
+                      key={index}
+                      variant="outline"
+                      onClick={() => usePrompt(prompt)}
+                      className="h-auto p-4 text-left justify-start hover:bg-wellness/10 hover:border-wellness transition-all duration-300"
+                    >
+                      <div className="space-y-1">
+                        <p className="font-medium text-wellness text-sm">
+                          {prompt}
+                        </p>
+                      </div>
+                    </Button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Previous Entries */}
+            {entries.length > 0 && (
+              <Card className="shadow-soft">
+                <CardHeader>
+                  <CardTitle className="text-primary">
+                    Your Journal Entries
+                  </CardTitle>
+                  <p className="text-muted-foreground text-sm">
+                    {entries.length}{" "}
+                    {entries.length === 1 ? "entry" : "entries"} written
+                  </p>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4 max-h-96 overflow-y-auto">
+                    {entries.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="p-4 border border-border rounded-lg hover:bg-muted/50 transition-colors"
+                      >
+                        <div className="flex justify-between items-start mb-2">
+                          <h3 className="font-medium text-foreground">
+                            {entry.title}
+                          </h3>
+                          <span className="text-xs text-muted-foreground">
+                            {entry.date.toLocaleDateString()}
+                          </span>
+                        </div>
+                        <p className="text-sm text-muted-foreground line-clamp-3">
+                          {entry.content}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        );
+      };
+
+      // Crisis Support Component
+      const CrisisSupport = () => {
+        const emergencyContacts = [
+          {
+            name: "National Suicide Prevention Lifeline",
+            number: "988",
+            description: "24/7 crisis support for anyone in distress",
+            icon: "Phone",
+          },
+          {
+            name: "Crisis Text Line",
+            number: "Text HOME to 741741",
+            description: "Free, 24/7 crisis support via text message",
+            icon: "MessageSquare",
+          },
+          {
+            name: "International Association for Suicide Prevention",
+            number: "Visit website for global resources",
+            description: "Crisis centers worldwide",
+            icon: "Globe",
+          },
+        ];
+
+        return (
+          <div className="space-y-6">
+            <div className="text-center space-y-4">
+              <div className="w-16 h-16 mx-auto bg-accent/10 rounded-full flex items-center justify-center">
+                <Icon
+                  name="Heart"
+                  className="w-8 h-8 text-accent animate-gentle-float"
+                />
+              </div>
+              <h1 className="text-2xl font-bold text-foreground">You Matter</h1>
+              <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+                If you're having thoughts of self-harm or suicide, please reach
+                out for help immediately. You deserve support, and there are
+                people who want to help you through this difficult time.
+              </p>
+            </div>
+
+            {/* Emergency Contacts */}
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold text-center text-foreground">
+                Immediate Help Available
+              </h2>
+
+              {emergencyContacts.map((contact, index) => (
+                <Card
+                  key={index}
+                  className="shadow-soft hover:shadow-warm transition-all duration-300"
+                >
+                  <CardContent className="p-6">
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center flex-shrink-0">
+                        <Icon name={contact.icon} />
+                      </div>
+                      <div className="flex-1 space-y-2">
+                        <h3 className="font-semibold text-foreground">
+                          {contact.name}
+                        </h3>
+                        <p className="text-lg font-mono text-accent">
+                          {contact.number}
+                        </p>
+                        <p className="text-muted-foreground text-sm">
+                          {contact.description}
+                        </p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        className="border-accent text-accent hover:bg-accent hover:text-white"
+                        onClick={() => {
+                          if (contact.number.includes("988")) {
+                            window.open("tel:988");
+                          } else if (contact.number.includes("741741")) {
+                            window.open("sms:741741?body=HOME");
+                          } else {
+                            window.open(
+                              "https://www.iasp.info/resources/Crisis_Centres/",
+                              "_blank"
+                            );
+                          }
+                        }}
+                      >
+                        Contact
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Reminder */}
+            <Card className="shadow-soft bg-gradient-warm">
+              <CardContent className="p-6 text-center text-white">
+                <h3 className="text-lg font-semibold mb-2">Remember</h3>
+                <p className="text-white/90 leading-relaxed">
+                  This pain you're feeling is temporary, but your life is
+                  precious. There are people who care about you and want to
+                  help. You are not a burden, and asking for help is a sign of
+                  strength, not weakness. 💙
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        );
+      };
+
+      // Dashboard Component
+      const Dashboard = ({ onNavigate, streak }) => {
+        const [todayMood, setTodayMood] = useState(null);
+
+        const handleMoodSelect = (mood) => {
+          setTodayMood(mood);
+        };
+
+        return (
+          <div className="space-y-6">
+            {/* Welcome Header */}
+            <div className="text-center space-y-4 py-8">
+              <h1 className="text-3xl font-bold bg-gradient-peaceful bg-clip-text text-transparent">
+                Welcome back!
+              </h1>
+              <p className="text-muted-foreground">
+                You're doing great by being here. How can I support you today?
+              </p>
+
+              {/* Streak Badge */}
+              <div className="flex justify-center">
+                <Badge
+                  variant="secondary"
+                  className="px-4 py-2 text-sm bg-gradient-warm text-white"
+                >
+                  <Icon name="Flame" className="mr-1" />
+                  {streak} day streak!
+                </Badge>
+              </div>
+            </div>
+
+            {/* Mood Tracker */}
+            <MoodTracker onMoodSelect={handleMoodSelect} />
+
+            {/* Quick Actions */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Card
+                className="shadow-soft hover:shadow-warm transition-all duration-300 cursor-pointer hover:scale-105"
+                onClick={() => onNavigate("chat")}
+              >
+                <CardContent className="p-6 text-center space-y-3">
+                  <div className="w-12 h-12 mx-auto bg-primary/10 rounded-full flex items-center justify-center">
+                    <Icon
+                      name="MessageCircle"
+                      className="w-6 h-6 text-primary"
+                    />
+                  </div>
+                  <h3 className="font-semibold text-foreground">Chat</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Talk about anything
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card
+                className="shadow-soft hover:shadow-warm transition-all duration-300 cursor-pointer hover:scale-105"
+                onClick={() => onNavigate("tools")}
+              >
+                <CardContent className="p-6 text-center space-y-3">
+                  <div className="w-12 h-12 mx-auto bg-wellness/10 rounded-full flex items-center justify-center">
+                    <Icon name="Heart" className="w-6 h-6 text-wellness" />
+                  </div>
+                  <h3 className="font-semibold text-foreground">
+                    Wellness Tools
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Breathing & mindfulness
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card
+                className="shadow-soft hover:shadow-warm transition-all duration-300 cursor-pointer hover:scale-105"
+                onClick={() => onNavigate("journal")}
+              >
+                <CardContent className="p-6 text-center space-y-3">
+                  <div className="w-12 h-12 mx-auto bg-secondary/10 rounded-full flex items-center justify-center">
+                    <Icon name="BookOpen" className="w-6 h-6 text-secondary" />
+                  </div>
+                  <h3 className="font-semibold text-foreground">Journal</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Reflect & grow
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card
+                className="shadow-soft hover:shadow-warm transition-all duration-300 cursor-pointer hover:scale-105"
+                onClick={() => onNavigate("support")}
+              >
+                <CardContent className="p-6 text-center space-y-3">
+                  <div className="w-12 h-12 mx-auto bg-accent/10 rounded-full flex items-center justify-center">
+                    <Icon name="Phone" className="w-6 h-6 text-accent" />
+                  </div>
+                  <h3 className="font-semibold text-foreground">Get Help</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Crisis support
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Daily Motivation */}
+            <Card className="shadow-soft bg-gradient-healing">
+              <CardContent className="p-6 text-center text-white">
+                <h3 className="text-lg font-semibold mb-2">Today's Reminder</h3>
+                <p className="text-white/90 leading-relaxed">
+                  "Progress, not perfection. Every small step you take matters.
+                  You're braver than you believe and stronger than you seem. 💙"
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        );
+      };
+
+      // Navigation Component
+      const Navigation = ({ currentSection, onNavigate }) => {
+        const navItems = [
+          { id: "home", label: "Home", icon: "Home" },
+          { id: "chat", label: "Chat", icon: "MessageCircle" },
+          { id: "tools", label: "Tools", icon: "Heart" },
+          { id: "journal", label: "Journal", icon: "BookOpen" },
+          { id: "support", label: "Support", icon: "Phone" },
+        ];
+
+        if (currentSection === "onboarding") return null;
+
+        return (
+          <>
+            {/* Mobile Navigation */}
+            <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border z-50">
+              <div className="flex items-center justify-around p-2">
+                {navItems.map((item) => {
+                  const isActive = currentSection === item.id;
+                  return (
+                    <Button
+                      key={item.id}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onNavigate(item.id)}
+                      className={`flex-col h-12 px-2 ${
+                        isActive
+                          ? "text-primary bg-primary/10"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <Icon name={item.icon} className="w-4 h-4" />
+                      <span className="text-xs mt-1">{item.label}</span>
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Desktop Navigation */}
+            <div className="hidden md:block fixed top-0 left-0 right-0 bg-card/95 backdrop-blur-sm border-b border-border z-50">
+              <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 bg-gradient-peaceful rounded-full flex items-center justify-center">
+                    <Icon name="Heart" className="w-4 h-4 text-white" />
+                  </div>
+                  <span className="text-lg font-semibold text-foreground">
+                    Wellness Companion
+                  </span>
+                </div>
+
+                <nav className="flex items-center gap-2">
+                  {navItems.map((item) => {
+                    const isActive = currentSection === item.id;
+                    return (
+                      <Button
+                        key={item.id}
+                        variant={isActive ? "default" : "ghost"}
+                        size="sm"
+                        onClick={() => onNavigate(item.id)}
+                        className={`flex items-center gap-2 ${
+                          isActive
+                            ? "bg-primary text-primary-foreground"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <Icon name={item.icon} className="w-4 h-4" />
+                        {item.label}
+                      </Button>
+                    );
+                  })}
+                </nav>
+              </div>
+            </div>
+
+            {/* Back Button for specific sections */}
+            {currentSection !== "home" && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onNavigate("home")}
+                className="fixed top-4 left-4 z-40 md:top-20 bg-card/80 backdrop-blur-sm shadow-soft"
+              >
+                <Icon name="ArrowLeft" className="w-4 h-4 mr-2" />
+                Back
+              </Button>
+            )}
+          </>
+        );
+      };
+
+      // Onboarding Component
+      const Onboarding = ({ onComplete }) => {
+        const [step, setStep] = useState(0);
+
+        const steps = [
+          {
+            icon: (
+              <Icon
+                name="Heart"
+                className="w-16 h-16 text-accent animate-gentle-float"
+              />
+            ),
+            title: "Welcome to Your Safe Space",
+            subtitle: "A judgment-free zone where you can be yourself",
+            description:
+              "We're here to listen, support, and walk alongside you on your wellness journey.",
+          },
+          {
+            icon: (
+              <Icon
+                name="Shield"
+                className="w-16 h-16 text-primary animate-gentle-float"
+              />
+            ),
+            title: "Your Privacy Matters",
+            subtitle: "What you share stays between us",
+            description:
+              "We use minimal data and keep your conversations confidential. You're always in control.",
+          },
+          {
+            icon: (
+              <Icon
+                name="Sparkles"
+                className="w-16 h-16 text-wellness animate-gentle-float"
+              />
+            ),
+            title: "Let's Begin",
+            subtitle: "Ready to start your wellness journey?",
+            description:
+              "Take a deep breath. You've taken the first step, and that's something to be proud of.",
+          },
+        ];
+
+        const currentStep = steps[step];
+
+        return (
+          <div className="min-h-screen bg-gradient-peaceful flex items-center justify-center p-4">
+            <Card className="w-full max-w-md shadow-warm animate-slide-up">
+              <CardContent className="p-8 text-center space-y-6">
+                <div className="flex justify-center">{currentStep.icon}</div>
+
+                <div className="space-y-3">
+                  <h1 className="text-2xl font-bold text-foreground">
+                    {currentStep.title}
+                  </h1>
+                  <p className="text-lg text-wellness font-medium">
+                    {currentStep.subtitle}
+                  </p>
+                  <p className="text-muted-foreground leading-relaxed">
+                    {currentStep.description}
+                  </p>
+                </div>
+
+                <div className="flex justify-center space-x-2 py-4">
+                  {steps.map((_, index) => (
+                    <div
+                      key={index}
+                      className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                        index === step ? "bg-primary w-6" : "bg-primary-soft"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <div className="space-y-3">
+                  {step === steps.length - 1 ? (
+                    <Button
+                      onClick={onComplete}
+                      className="w-full bg-gradient-warm hover:opacity-90 text-white font-medium py-6 text-lg shadow-soft transition-all duration-300 hover:shadow-warm"
+                    >
+                      Start My Journey
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={() => setStep(step + 1)}
+                      variant="default"
+                      className="w-full py-6 text-lg font-medium shadow-soft"
+                    >
+                      Continue
+                    </Button>
+                  )}
+
+                  {step > 0 && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => setStep(step - 1)}
+                      className="w-full text-muted-foreground"
+                    >
+                      Back
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+      };
+
+      // Main App Component
+      const WellnessApp = () => {
+        const [currentSection, setCurrentSection] = useState("onboarding");
+        const [hasCompletedOnboarding, setHasCompletedOnboarding] =
+          useState(false);
+        const [streak, setStreak] = useState(3);
+
+        useEffect(() => {
+          const completed = localStorage.getItem(
+            "wellness-onboarding-completed"
+          );
+          if (completed) {
+            setHasCompletedOnboarding(true);
+            setCurrentSection("home");
+          }
+        }, []);
+
+        const handleOnboardingComplete = () => {
+          localStorage.setItem("wellness-onboarding-completed", "true");
+          setHasCompletedOnboarding(true);
+          setCurrentSection("home");
+        };
+
+        const handleNavigate = (section) => {
+          setCurrentSection(section);
+        };
+
+        if (!hasCompletedOnboarding) {
+          return <Onboarding onComplete={handleOnboardingComplete} />;
+        }
+
+        return (
+          <div className="min-h-screen bg-background">
+            <Navigation
+              currentSection={currentSection}
+              onNavigate={handleNavigate}
+            />
+
+            <main className="container mx-auto px-4 py-6 md:pt-24 pb-20 md:pb-6">
+              {currentSection === "home" && (
+                <Dashboard onNavigate={handleNavigate} streak={streak} />
+              )}
+              {currentSection === "chat" && <ChatInterface />}
+              {currentSection === "tools" && <WellnessTools />}
+              {currentSection === "journal" && <Journal />}
+              {currentSection === "support" && <CrisisSupport />}
+            </main>
+          </div>
+        );
+      };
+
+      // Render the app
+      const root = createRoot(document.getElementById("root"));
+      root.render(<WellnessApp />);
+    </script>
+  </body>
+</html>
